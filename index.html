@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>باکلاس‌ترین من! – بازی آداب اجتماعی</title>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    /* ─── Design Tokens ─────────────────────────────────────── */
+    :root {
+      --c-bg:         hsl(220,20%,97%);
+      --c-surface:    hsl(220,20%,100%);
+      --c-raised:     hsl(220,18%,94%);
+      --c-border:     hsl(220,15%,88%);
+      --c-text:       hsl(220,25%,15%);
+      --c-muted:      hsl(220,15%,50%);
+
+      --c-accent:     hsl(195,80%,38%);
+      --c-accent-lt:  hsl(195,80%,93%);
+      --c-accent-dk:  hsl(195,80%,28%);
+
+      --c-gold:       hsl(42,95%,52%);
+      --c-gold-lt:    hsl(42,95%,92%);
+
+      --c-ok:         hsl(148,60%,36%);
+      --c-ok-lt:      hsl(148,60%,92%);
+      --c-ok-dk:      hsl(148,60%,26%);
+
+      --c-err:        hsl(4,72%,48%);
+      --c-err-lt:     hsl(4,72%,93%);
+
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --radius-xl: 32px;
+
+      --shadow-sm: 0 1px 3px hsl(220 20% 10% / .08), 0 1px 2px hsl(220 20% 10% / .06);
+      --shadow-md: 0 4px 12px hsl(220 20% 10% / .10), 0 2px 4px hsl(220 20% 10% / .08);
+      --shadow-lg: 0 12px 32px hsl(220 20% 10% / .14), 0 4px 8px hsl(220 20% 10% / .08);
+
+      --font: 'Vazirmatn', system-ui, sans-serif;
+      --ease: cubic-bezier(.4,0,.2,1);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --c-bg:      hsl(222,25%,11%);
+        --c-surface: hsl(222,22%,15%);
+        --c-raised:  hsl(222,20%,19%);
+        --c-border:  hsl(222,18%,26%);
+        --c-text:    hsl(220,20%,92%);
+        --c-muted:   hsl(220,12%,60%);
+        --c-accent-lt: hsl(195,80%,14%);
+        --c-gold-lt:   hsl(42,80%,14%);
+        --c-ok-lt:     hsl(148,50%,12%);
+        --c-err-lt:    hsl(4,60%,14%);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+
+    /* ─── Reset & Base ──────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { font-size: 16px; scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font);
+      background: var(--c-bg);
+      color: var(--c-text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 1rem;
+      line-height: 1.6;
+    }
+
+    button { font-family: var(--font); cursor: pointer; border: none; outline: none; }
+    button:focus-visible { outline: 3px solid var(--c-accent); outline-offset: 3px; border-radius: var(--radius-sm); }
+
+    /* ─── Header ────────────────────────────────────────────── */
+    header {
+      width: 100%;
+      max-width: 680px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: .75rem 1.25rem;
+      background: var(--c-surface);
+      border: 1px solid var(--c-border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 1.5rem;
+      gap: .75rem;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      font-weight: 800;
+      font-size: 1.1rem;
+      color: var(--c-accent);
+    }
+    .logo .emoji { font-size: 1.5rem; }
+
+    .hud {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      font-size: .875rem;
+      font-weight: 600;
+      color: var(--c-muted);
+    }
+
+    .score-pill {
+      display: flex;
+      align-items: center;
+      gap: .35rem;
+      background: var(--c-gold-lt);
+      color: hsl(42,70%,30%);
+      padding: .3rem .75rem;
+      border-radius: 99px;
+      font-size: .875rem;
+      font-weight: 700;
+      transition: transform .15s var(--ease);
+    }
+    .score-pill.bump { animation: bump .35s var(--ease); }
+
+    @keyframes bump {
+      0%   { transform: scale(1); }
+      40%  { transform: scale(1.3); }
+      100% { transform: scale(1); }
+    }
+
+    .level-pill {
+      display: flex;
+      align-items: center;
+      gap: .35rem;
+      background: var(--c-accent-lt);
+      color: var(--c-accent-dk);
+      padding: .3rem .75rem;
+      border-radius: 99px;
+      font-size: .875rem;
+      font-weight: 700;
+    }
+
+    /* ─── Progress bar ──────────────────────────────────────── */
+    .progress-wrap {
+      width: 100%;
+      max-width: 680px;
+      margin-bottom: 1.25rem;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: .8rem;
+      color: var(--c-muted);
+      margin-bottom: .4rem;
+    }
+
+    .progress-track {
+      height: 8px;
+      background: var(--c-raised);
+      border-radius: 99px;
+      overflow: hidden;
+      border: 1px solid var(--c-border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--c-accent), var(--c-gold));
+      border-radius: 99px;
+      transition: width .5s var(--ease);
+      width: 0%;
+    }
+
+    /* ─── Screen container ──────────────────────────────────── */
+    .screen {
+      width: 100%;
+      max-width: 680px;
+      display: none;
+      animation: fadeUp .35s var(--ease);
+    }
+    .screen.active { display: block; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ─── Welcome screen ────────────────────────────────────── */
+    .welcome-card {
+      background: var(--c-surface);
+      border: 1px solid var(--c-border);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-lg);
+      padding: 2.5rem 2rem;
+      text-align: center;
+    }
+
+    .welcome-emoji {
+      font-size: 5rem;
+      display: block;
+      margin-bottom: 1rem;
+      animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%,100% { transform: translateY(0); }
+      50%      { transform: translateY(-10px); }
+    }
+
+    .welcome-title {
+      font-size: clamp(1.5rem, 5vw, 2.2rem);
+      font-weight: 900;
+      color: var(--c-text);
+      margin-bottom: .5rem;
+      line-height: 1.3;
+    }
+
+    .welcome-sub {
+      color: var(--c-muted);
+      font-size: 1rem;
+      margin-bottom: 2rem;
+      max-width: 460px;
+      margin-inline: auto;
+    }
+
+    .badge-row {
+      display: flex;
+      justify-content: center;
+      gap: .75rem;
+      flex-wrap: wrap;
+      margin-bottom: 2rem;
+    }
+
+    .mini-badge {
+      display: flex;
+      align-items: center;
+      gap: .4rem;
+      background: var(--c-raised);
+      border: 1px solid var(--c-border);
+      border-radius: 99px;
+      padding: .4rem 1rem;
+      font-size: .85rem;
+      font-weight: 600;
+      color: var(--c-muted);
+    }
+
+    .btn-start {
+      background: var(--c-accent);
+      color: #fff;
+      font-size: 1.15rem;
+      font-weight: 800;
+      padding: .9rem 2.5rem;
+      border-radius: var(--radius-md);
+      box-shadow: 0 4px 14px hsl(195 80% 38% / .35);
+      transition: transform .15s var(--ease), box-shadow .15s var(--ease), background .15s;
+    }
+    .btn-start:hover { background: var(--c-accent-dk); transform: translateY(-2px); box-shadow: 0 6px 20px hsl(195 80% 38% / .45); }
+    .btn-start:active { transform: translateY(0); }
+
+    /* ─── Question screen ───────────────────────────────────── */
+    .q-header {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      margin-bottom: 1rem;
+    }
+
+    .q-tag {
+      background: var(--c-accent-lt);
+      color: var(--c-accent-dk);
+      font-size: .8rem;
+      font-weight: 700;
+      padding: .3rem .75rem;
+      border-radius: 99px;
+    }
+
+    .q-category {
+      font-size: .85rem;
+      color: var(--c-muted);
+      font-weight: 600;
+    }
+
+    .scenario-card {
+      background: var(--c-surface);
+      border: 1px solid var(--c-border);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-md);
+      padding: 1.75rem 1.5rem 1.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .scenario-illus {
+      font-size: 3.5rem;
+      text-align: center;
+      display: block;
+      margin-bottom: 1rem;
+    }
+
+    .scenario-text {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--c-text);
+      text-align: center;
+      line-height: 1.7;
+    }
+
+    .choices {
+      display: flex;
+      flex-direction: column;
+      gap: .75rem;
+      margin-bottom: 1rem;
+    }
+
+    .choice-btn {
+      background: var(--c-surface);
+      border: 2px solid var(--c-border);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.25rem;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--c-text);
+      text-align: right;
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      transition: border-color .18s var(--ease), background .18s var(--ease), transform .12s var(--ease), box-shadow .18s;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .choice-btn:hover:not(:disabled) {
+      border-color: var(--c-accent);
+      background: var(--c-accent-lt);
+      transform: translateX(-3px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .choice-btn:disabled { cursor: default; }
+
+    .choice-btn.correct {
+      border-color: var(--c-ok);
+      background: var(--c-ok-lt);
+      color: var(--c-ok-dk);
+      animation: correctPop .4s var(--ease);
+    }
+
+    .choice-btn.wrong {
+      border-color: var(--c-err);
+      background: var(--c-err-lt);
+      color: var(--c-err);
+    }
+
+    .choice-btn.dimmed { opacity: .4; }
+
+    @keyframes correctPop {
+      0%   { transform: scale(1); }
+      35%  { transform: scale(1.03); }
+      100% { transform: scale(1); }
+    }
+
+    .choice-icon {
+      font-size: 1.4rem;
+      flex-shrink: 0;
+    }
+
+    /* ─── Feedback banner ───────────────────────────────────── */
+    .feedback {
+      border-radius: var(--radius-md);
+      padding: 1rem 1.25rem;
+      font-size: .95rem;
+      font-weight: 600;
+      display: none;
+      gap: .6rem;
+      align-items: flex-start;
+      animation: slideIn .3s var(--ease);
+      margin-bottom: 1rem;
+    }
+    .feedback.show { display: flex; }
+    .feedback.ok  { background: var(--c-ok-lt); color: var(--c-ok-dk); border: 1px solid var(--c-ok); }
+    .feedback.bad { background: var(--c-err-lt); color: var(--c-err); border: 1px solid var(--c-err); }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .btn-next {
+      width: 100%;
+      background: var(--c-accent);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 800;
+      padding: .85rem 1.5rem;
+      border-radius: var(--radius-md);
+      display: none;
+      transition: background .15s, transform .12s;
+      box-shadow: 0 4px 14px hsl(195 80% 38% / .3);
+    }
+    .btn-next.show { display: block; }
+    .btn-next:hover { background: var(--c-accent-dk); transform: translateY(-1px); }
+
+    /* ─── Stars burst animation ─────────────────────────────── */
+    .stars-burst {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    .star-particle {
+      position: absolute;
+      font-size: 1.8rem;
+      animation: starFly 1s var(--ease) forwards;
+    }
+
+    @keyframes starFly {
+      0%   { opacity: 1; transform: translate(0,0) scale(1) rotate(0deg); }
+      100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(.4) rotate(360deg); }
+    }
+
+    /* ─── Level up overlay ──────────────────────────────────── */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: hsl(220 25% 8% / .6);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 900;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .25s;
+    }
+    .overlay.show { opacity: 1; pointer-events: all; }
+
+    .overlay-card {
+      background: var(--c-surface);
+      border: 1px solid var(--c-border);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-lg);
+      padding: 2.5rem 2rem;
+      text-align: center;
+      max-width: 360px;
+      width: 90%;
+      animation: popIn .35s var(--ease);
+    }
+
+    @keyframes popIn {
+      from { transform: scale(.85); opacity: 0; }
+      to   { transform: scale(1); opacity: 1; }
+    }
+
+    .overlay-emoji { font-size: 4rem; display: block; margin-bottom: .75rem; }
+    .overlay-title { font-size: 1.6rem; font-weight: 900; margin-bottom: .5rem; }
+    .overlay-desc  { font-size: .95rem; color: var(--c-muted); margin-bottom: 1.5rem; }
+
+    .btn-overlay {
+      background: var(--c-accent);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      padding: .75rem 2rem;
+      border-radius: var(--radius-md);
+      transition: background .15s;
+    }
+    .btn-overlay:hover { background: var(--c-accent-dk); }
+
+    /* ─── Result screen ─────────────────────────────────────── */
+    .result-card {
+      background: var(--c-surface);
+      border: 1px solid var(--c-border);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-lg);
+      padding: 2.5rem 2rem;
+      text-align: center;
+    }
+
+    .result-trophy { font-size: 5rem; display: block; margin-bottom: .75rem; animation: float 3s ease-in-out infinite; }
+    .result-title { font-size: clamp(1.4rem, 5vw, 2rem); font-weight: 900; margin-bottom: .5rem; }
+    .result-sub { color: var(--c-muted); font-size: 1rem; margin-bottom: 1.5rem; }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: .75rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .stat-box {
+      background: var(--c-raised);
+      border: 1px solid var(--c-border);
+      border-radius: var(--radius-md);
+      padding: 1rem .75rem;
+    }
+
+    .stat-value {
+      font-size: 1.6rem;
+      font-weight: 900;
+      color: var(--c-accent);
+      display: block;
+    }
+
+    .stat-label {
+      font-size: .75rem;
+      font-weight: 600;
+      color: var(--c-muted);
+      margin-top: .2rem;
+      display: block;
+    }
+
+    .earned-badges {
+      display: flex;
+      flex-direction: column;
+      gap: .6rem;
+      margin-bottom: 1.75rem;
+      text-align: right;
+    }
+
+    .earned-badge {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      background: var(--c-gold-lt);
+      border: 1px solid hsl(42,70%,82%);
+      border-radius: var(--radius-md);
+      padding: .75rem 1rem;
+    }
+
+    .badge-icon-lg { font-size: 1.8rem; flex-shrink: 0; }
+    .badge-name { font-weight: 700; color: hsl(42,60%,28%); font-size: .95rem; }
+    .badge-desc { font-size: .8rem; color: hsl(42,40%,50%); margin-top: .1rem; }
+
+    .btn-restart {
+      width: 100%;
+      background: var(--c-accent);
+      color: #fff;
+      font-size: 1.05rem;
+      font-weight: 800;
+      padding: .9rem;
+      border-radius: var(--radius-md);
+      box-shadow: 0 4px 14px hsl(195 80% 38% / .3);
+      transition: background .15s, transform .12s;
+    }
+    .btn-restart:hover { background: var(--c-accent-dk); transform: translateY(-1px); }
+
+    /* ─── Responsive ────────────────────────────────────────── */
+    @media (max-width: 480px) {
+      body { padding: .75rem; }
+      .welcome-card, .scenario-card, .result-card { padding: 1.5rem 1rem; }
+      .stat-grid { grid-template-columns: repeat(3, 1fr); }
+      .hud { gap: .5rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Header -->
+<header>
+  <div class="logo">
+    <span class="emoji">🎩</span>
+    <span>آدم باکلاس</span>
+  </div>
+  <div class="hud">
+    <div class="score-pill" id="scorePill">⭐ <span id="scoreVal">0</span> امتیاز</div>
+    <div class="level-pill" id="levelPill">🏆 سطح <span id="levelVal">۱</span></div>
+  </div>
+</header>
+
+<!-- Progress -->
+<div class="progress-wrap" id="progressWrap" style="display:none">
+  <div class="progress-meta">
+    <span id="qCounter">سوال ۱ از ۸</span>
+    <span id="pctLabel">۰٪</span>
+  </div>
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+</div>
+
+<!-- Stars burst container -->
+<div class="stars-burst" id="starsBurst"></div>
+
+<!-- Level-up overlay -->
+<div class="overlay" id="overlay">
+  <div class="overlay-card">
+    <span class="overlay-emoji" id="overlayEmoji">🚀</span>
+    <div class="overlay-title" id="overlayTitle">سطح جدید!</div>
+    <div class="overlay-desc" id="overlayDesc">داری پیشرفت می‌کنی!</div>
+    <button class="btn-overlay" onclick="closeOverlay()">بزن بریم! 💪</button>
+  </div>
+</div>
+
+<!-- ── SCREEN: Welcome ──────────────────────────────────────── -->
+<div class="screen active" id="screenWelcome">
+  <div class="welcome-card">
+    <span class="welcome-emoji">🌟</span>
+    <h1 class="welcome-title">باکلاس‌ترین تو هستی!</h1>
+    <p class="welcome-sub">
+      با این بازی یاد می‌گیری چطور تو جامعه رفتار کنی که همه بهت احترام بذارن و بگن «چه آدم باکلاسی!»
+    </p>
+    <div class="badge-row">
+      <div class="mini-badge">🎯 ۸ سوال</div>
+      <div class="mini-badge">⭐ ۸۰ امتیاز</div>
+      <div class="mini-badge">🏅 ۳ مدال</div>
+    </div>
+    <button class="btn-start" onclick="startGame()">بازی رو شروع کن! 🎮</button>
+  </div>
+</div>
+
+<!-- ── SCREEN: Question ─────────────────────────────────────── -->
+<div class="screen" id="screenQuestion">
+  <div class="q-header">
+    <span class="q-tag" id="qTag">سوال ۱</span>
+    <span class="q-category" id="qCat"></span>
+  </div>
+
+  <div class="scenario-card">
+    <span class="scenario-illus" id="qIllus"></span>
+    <p class="scenario-text" id="qText"></p>
+  </div>
+
+  <div class="choices" id="choicesWrap"></div>
+
+  <div class="feedback" id="feedback">
+    <span id="feedbackIcon">✅</span>
+    <span id="feedbackText"></span>
+  </div>
+
+  <button class="btn-next" id="btnNext" onclick="nextQuestion()">سوال بعدی ←</button>
+</div>
+
+<!-- ── SCREEN: Result ───────────────────────────────────────── -->
+<div class="screen" id="screenResult">
+  <div class="result-card">
+    <span class="result-trophy" id="resultTrophy">🏆</span>
+    <h2 class="result-title" id="resultTitle">آفرین!</h2>
+    <p class="result-sub" id="resultSub"></p>
+
+    <div class="stat-grid">
+      <div class="stat-box"><span class="stat-value" id="rScore"></span><span class="stat-label">امتیاز</span></div>
+      <div class="stat-box"><span class="stat-value" id="rCorrect"></span><span class="stat-label">درست</span></div>
+      <div class="stat-box"><span class="stat-value" id="rLevel"></span><span class="stat-label">سطح نهایی</span></div>
+    </div>
+
+    <div class="earned-badges" id="earnedBadges"></div>
+
+    <button class="btn-restart" onclick="restartGame()">🔄 دوباره بازی کن</button>
+  </div>
+</div>
+
+<script>
+// ─── Data ─────────────────────────────────────────────────────
+const QUESTIONS = [
+  {
+    cat: "احترام به بزرگ‌ترها",
+    illus: "🚶‍♂️👴",
+    text: "تو پارک با یه پیرمرد روبه‌رو می‌شی. بهترین کار چیه؟",
+    choices: [
+      { icon: "😊", text: "سلام می‌کنی و لبخند می‌زنی", ok: true },
+      { icon: "😶", text: "سرتو پایین می‌ندازی و رد می‌شی", ok: false },
+      { icon: "😬", text: "نادیده‌اش می‌گیری", ok: false },
+    ],
+    okFb: "عالیه! یه سلام ساده دنیا رو قشنگ‌تر می‌کنه و نشون‌دهنده ادب توئه! 🌸",
+    badFb: "آدم باکلاس همیشه به بزرگ‌ترها احترام می‌ذاره. یه سلام گرم خیلی زیبائه!",
+  },
+  {
+    cat: "نظم عمومی",
+    illus: "🍦🗑️",
+    text: "بستنیت تموم شد. چوبشو کجا می‌ذاری؟",
+    choices: [
+      { icon: "🗑️", text: "دنبال سطل آشغال می‌گردم", ok: true },
+      { icon: "🌿", text: "رو زمین می‌ندازم، بعداً جمعش می‌کنن", ok: false },
+      { icon: "🎒", text: "تا رسیدن به سطل تو جیبم نگه‌اش می‌دارم", ok: true },
+    ],
+    okFb: "دقیقاً! یه آدم باکلاس شهرش رو دوست داره و کثیفش نمی‌کنه! 🌳",
+    badFb: "آدم باکلاس فضای عمومی رو کثیف نمی‌کنه. محیط زیست مال همه‌ست!",
+  },
+  {
+    cat: "مهمانی و میزبانی",
+    illus: "🍽️🫱",
+    text: "سر میز غذا هستی. چیزی می‌خوای که دور از دسته. بهترین کار؟",
+    choices: [
+      { icon: "✋", text: "از کسی که نزدیکشه می‌خوام بهم بده", ok: true },
+      { icon: "🦸", text: "از رو سر بقیه دستم رو دراز می‌کنم", ok: false },
+      { icon: "😔", text: "چیزی نمی‌گم و گرسنه می‌مونم", ok: false },
+    ],
+    okFb: "بله! درخواست مؤدبانه نشانه شخصیت قویته! 🌟",
+    badFb: "از روی میز دست نکن! مؤدبانه از کسی که نزدیکشه بخواه بهت بده.",
+  },
+  {
+    cat: "همدلی",
+    illus: "📚😓",
+    text: "دوستت کتاب‌های سنگینی داره و داره مشکل داره. تو چیکار می‌کنی؟",
+    choices: [
+      { icon: "💪", text: "می‌پرسم می‌تونم کمک کنم و بعضی کتاباش رو می‌گیرم", ok: true },
+      { icon: "🚶", text: "رد می‌شم، کارم نیست", ok: false },
+      { icon: "😂", text: "می‌خندم چون خنده‌داره", ok: false },
+    ],
+    okFb: "آفرین! کمک به دیگران قوی‌ترین نشانه یه آدم باکلاسه! ❤️",
+    badFb: "آدم باکلاس همدله و کمک می‌کنه. یه آدم خوب موقعیت کمک‌رسانی رو از دست نمی‌ده!",
+  },
+  {
+    cat: "ادب کلامی",
+    illus: "🗣️💬",
+    text: "معلمت داره توضیح می‌ده و تو سوال داری. چیکار می‌کنی؟",
+    choices: [
+      { icon: "✋", text: "دستمو بالا می‌برم و صبر می‌کنم نوبتم بشه", ok: true },
+      { icon: "📢", text: "بلافاصله بلند می‌گم سوالم رو", ok: false },
+      { icon: "😔", text: "اصلاً نمی‌پرسم چون خجالت می‌کشم", ok: false },
+    ],
+    okFb: "دقیقاً! دست بالا بردن نشانه ادب و احترام به جمعه! 🙋",
+    badFb: "وسط صحبت دیگران نپر! دست بالا بردن بهترین راهه.",
+  },
+  {
+    cat: "فضای عمومی",
+    illus: "🚌👵",
+    text: "تو اتوبوس نشستی. یه خانم مسن سوار می‌شه و جا نیست. تو؟",
+    choices: [
+      { icon: "🪑", text: "بلند می‌شم و جامو بهشون می‌دم", ok: true },
+      { icon: "📱", text: "خودمو به گوشی می‌زنم که ندیده باشم", ok: false },
+      { icon: "😴", text: "خودمو به خواب می‌زنم", ok: false },
+    ],
+    okFb: "عالی! جا دادن به سالمندان یکی از زیباترین رفتارهای اجتماعیه! ✨",
+    badFb: "خودتو به خواب زدن کار زشتیه! جا دادن به سالمندان ارزش واقعی داره.",
+  },
+  {
+    cat: "ارتباط مؤدبانه",
+    illus: "🙏😊",
+    text: "از فروشنده‌ای کمک خواستی و کمکت کرد. الان؟",
+    choices: [
+      { icon: "🙏", text: "با لبخند ممنون می‌گم", ok: true },
+      { icon: "🚶", text: "می‌رم بدون اینکه چیزی بگم", ok: false },
+      { icon: "😐", text: "یه سری تکون می‌دم", ok: false },
+    ],
+    okFb: "یه «ممنون» ساده دنیا رو قشنگ‌تر می‌کنه! آدم‌های باکلاس قدردانی می‌کنن! 💎",
+    badFb: "قدردانی کردن خیلی مهمه! یه ممنون گرم هزینه‌ای نداره ولی ارزش خیلی داره.",
+  },
+  {
+    cat: "مدیریت خشم",
+    illus: "😤💡",
+    text: "کسی ناخواسته به تو تنه زد. تو؟",
+    choices: [
+      { icon: "😌", text: "اشکالی نداره می‌گم و آروم رد می‌شم", ok: true },
+      { icon: "😠", text: "داد می‌زنم و دعوا می‌کنم", ok: false },
+      { icon: "🤷", text: "نگاه تندی می‌کنم و می‌رم", ok: false },
+    ],
+    okFb: "فوق‌العاده‌ای! کنترل احساسات قوی‌ترین نشانه بلوغه! 🧠💪",
+    badFb: "آدم باکلاس آروم می‌مونه و بزرگوارانه رفتار می‌کنه. عصبانیت به کسی آسیب نمی‌رسونه!",
+  },
+];
+
+const BADGES = [
+  { min:30,  icon:"🥉", name:"آدم مؤدب",      desc:"اولین قدم رو برداشتی!" },
+  { min:55,  icon:"🥈", name:"همراه خوب",      desc:"آدم‌های اطرافت بهت اعتماد دارن" },
+  { min:75,  icon:"🥇", name:"آدم باکلاس 🎩", desc:"تو واقعاً باکلاسی!" },
+];
+
+const LEVELS = [
+  { at:0,  label:"۱", title:"تازه‌کار" },
+  { at:20, label:"۲", title:"رهگذر مؤدب", overlayEmoji:"😊", overlayTitle:"سطح ۲!", overlayDesc:"داری بهتر می‌شی!" },
+  { at:40, label:"۳", title:"یاور جامعه",  overlayEmoji:"🌟", overlayTitle:"سطح ۳!", overlayDesc:"همه دوستت دارن!" },
+  { at:65, label:"۴", title:"آدم باکلاس",  overlayEmoji:"🎩", overlayTitle:"سطح ۴!", overlayDesc:"تو یه الگوی واقعی هستی!" },
+];
+
+// ─── State ────────────────────────────────────────────────────
+let score = 0, qIndex = 0, correctCount = 0, answered = false, currentLevel = 0, pendingOverlay = null;
+
+// ─── Utils ────────────────────────────────────────────────────
+function toFarsiNum(n) {
+  return String(n).replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]);
+}
+
+function show(id)  { document.getElementById(id).classList.add('active'); }
+function hide(id)  { document.getElementById(id).classList.remove('active'); }
+
+// ─── Game flow ────────────────────────────────────────────────
+function startGame() {
+  score = 0; qIndex = 0; correctCount = 0; answered = false; currentLevel = 0;
+  updateHUD();
+  document.getElementById('progressWrap').style.display = '';
+  hide('screenWelcome');
+  show('screenQuestion');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  answered = false;
+  const q = QUESTIONS[qIndex];
+  const total = QUESTIONS.length;
+
+  // header
+  document.getElementById('qTag').textContent = `سوال ${toFarsiNum(qIndex + 1)}`;
+  document.getElementById('qCat').textContent = q.cat;
+  document.getElementById('qCounter').textContent = `سوال ${toFarsiNum(qIndex + 1)} از ${toFarsiNum(total)}`;
+
+  const pct = Math.round((qIndex / total) * 100);
+  document.getElementById('pctLabel').textContent = toFarsiNum(pct) + '٪';
+  document.getElementById('progressFill').style.width = pct + '%';
+
+  // scenario
+  document.getElementById('qIllus').textContent = q.illus;
+  document.getElementById('qText').textContent = q.text;
+
+  // choices
+  const wrap = document.getElementById('choicesWrap');
+  wrap.innerHTML = '';
+  q.choices.forEach((c, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.innerHTML = `<span class="choice-icon">${c.icon}</span><span>${c.text}</span>`;
+    btn.addEventListener('click', () => handleAnswer(c.ok, i, q));
+    wrap.appendChild(btn);
+  });
+
+  // reset feedback & next
+  const fb = document.getElementById('feedback');
+  fb.className = 'feedback';
+  document.getElementById('btnNext').className = 'btn-next';
+
+  // screen animation reset
+  const s = document.getElementById('screenQuestion');
+  s.style.animation = 'none';
+  requestAnimationFrame(() => { s.style.animation = ''; });
+}
+
+function handleAnswer(isOk, idx, q) {
+  if (answered) return;
+  answered = true;
+
+  const btns = document.querySelectorAll('.choice-btn');
+  btns.forEach((b, i) => {
+    b.disabled = true;
+    if (i === idx) {
+      b.classList.add(isOk ? 'correct' : 'wrong');
+    } else {
+      b.classList.add('dimmed');
+    }
+    // highlight any correct answer
+    if (q.choices[i].ok && !isOk) b.classList.remove('dimmed');
+  });
+
+  // feedback
+  const fb = document.getElementById('feedback');
+  document.getElementById('feedbackIcon').textContent = isOk ? '✅' : '💡';
+  document.getElementById('feedbackText').textContent = isOk ? q.okFb : q.badFb;
+  fb.className = 'feedback show ' + (isOk ? 'ok' : 'bad');
+
+  if (isOk) {
+    const pts = 10;
+    score += pts;
+    correctCount++;
+    burstStars();
+    checkLevelUp();
+  }
+
+  updateHUD();
+  document.getElementById('btnNext').className = 'btn-next show';
+  document.getElementById('btnNext').textContent = qIndex < QUESTIONS.length - 1 ? 'سوال بعدی ←' : 'نتیجه رو ببین 🏆';
+}
+
+function nextQuestion() {
+  if (pendingOverlay) { showOverlay(pendingOverlay); pendingOverlay = null; return; }
+  qIndex++;
+  if (qIndex >= QUESTIONS.length) { showResult(); return; }
+  renderQuestion();
+}
+
+// ─── Level ────────────────────────────────────────────────────
+function checkLevelUp() {
+  for (let i = LEVELS.length - 1; i >= 0; i--) {
+    if (score >= LEVELS[i].at && i > currentLevel) {
+      currentLevel = i;
+      pendingOverlay = LEVELS[i];
+      break;
+    }
+  }
+}
+
+function showOverlay(lvl) {
+  document.getElementById('overlayEmoji').textContent  = lvl.overlayEmoji;
+  document.getElementById('overlayTitle').textContent  = lvl.overlayTitle;
+  document.getElementById('overlayDesc').textContent   = lvl.overlayDesc;
+  document.getElementById('overlay').classList.add('show');
+}
+
+function closeOverlay() {
+  document.getElementById('overlay').classList.remove('show');
+  qIndex++;
+  if (qIndex >= QUESTIONS.length) { showResult(); return; }
+  renderQuestion();
+}
+
+// ─── HUD ──────────────────────────────────────────────────────
+function updateHUD() {
+  document.getElementById('scoreVal').textContent = toFarsiNum(score);
+  document.getElementById('levelVal').textContent = LEVELS[currentLevel].label;
+
+  const pill = document.getElementById('scorePill');
+  pill.classList.remove('bump');
+  requestAnimationFrame(() => pill.classList.add('bump'));
+}
+
+// ─── Stars burst ─────────────────────────────────────────────
+function burstStars() {
+  const wrap = document.getElementById('starsBurst');
+  const cx = window.innerWidth / 2, cy = window.innerHeight / 2;
+  const emojis = ['⭐','🌟','✨','💫'];
+  for (let i = 0; i < 8; i++) {
+    const el = document.createElement('span');
+    el.className = 'star-particle';
+    el.textContent = emojis[i % emojis.length];
+    const angle = (i / 8) * 2 * Math.PI;
+    const dist  = 80 + Math.random() * 80;
+    el.style.left = cx + 'px';
+    el.style.top  = cy + 'px';
+    el.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
+    el.style.setProperty('--dy', Math.sin(angle) * dist + 'px');
+    el.style.animationDelay = (i * 60) + 'ms';
+    wrap.appendChild(el);
+    setTimeout(() => el.remove(), 1200 + i * 60);
+  }
+}
+
+// ─── Result ───────────────────────────────────────────────────
+function showResult() {
+  hide('screenQuestion');
+  document.getElementById('progressWrap').style.display = 'none';
+  show('screenResult');
+
+  const pct = Math.round((score / 80) * 100);
+
+  let trophy = '🥉', title = 'آفرین، شروع خوبیه!', sub = 'با کمی تمرین می‌تونی بهتر بشی.';
+  if (score >= 75) { trophy = '🏆'; title = 'تو واقعاً باکلاسی!';     sub = 'همه دوست دارن کنارت باشن! 🌟'; }
+  else if (score >= 55) { trophy = '🥇'; title = 'خیلی خوب بود!'; sub = 'به خودت افتخار کن!'; }
+  else if (score >= 30) { trophy = '🥈'; title = 'مسیر درستیه!';  sub = 'هر بار بهتر می‌شی!'; }
+
+  document.getElementById('resultTrophy').textContent = trophy;
+  document.getElementById('resultTitle').textContent  = title;
+  document.getElementById('resultSub').textContent    = sub;
+  document.getElementById('rScore').textContent   = toFarsiNum(score);
+  document.getElementById('rCorrect').textContent = toFarsiNum(correctCount) + '/' + toFarsiNum(QUESTIONS.length);
+  document.getElementById('rLevel').textContent   = LEVELS[currentLevel].label;
+
+  const badgesWrap = document.getElementById('earnedBadges');
+  badgesWrap.innerHTML = '';
+  const earned = BADGES.filter(b => score >= b.min);
+  if (earned.length === 0) {
+    badgesWrap.innerHTML = '<p style="text-align:center;color:var(--c-muted);font-size:.9rem">بزن دوباره بازی کن تا مدال بگیری! 💪</p>';
+  } else {
+    earned.forEach(b => {
+      badgesWrap.innerHTML += `
+        <div class="earned-badge">
+          <span class="badge-icon-lg">${b.icon}</span>
+          <div><div class="badge-name">${b.name}</div><div class="badge-desc">${b.desc}</div></div>
+        </div>`;
+    });
+  }
+
+  burstStars();
+}
+
+function restartGame() {
+  hide('screenResult');
+  show('screenWelcome');
+}
+</script>
+</body>
+</html>
